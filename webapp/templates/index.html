@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Urban Change Detection System using Deep Multiscale Networks - Detect changes in satellite imagery using AI">
+    <title>Urban Change Detection System | Deep Multiscale Networks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect x="2" y="2" width="12" height="12" rx="2" fill="#6366f1" opacity="0.8" />
+                        <rect x="18" y="2" width="12" height="12" rx="2" fill="#8b5cf6" opacity="0.6" />
+                        <rect x="2" y="18" width="12" height="12" rx="2" fill="#a78bfa" opacity="0.6" />
+                        <rect x="18" y="18" width="12" height="12" rx="2" fill="#c4b5fd" opacity="0.4" />
+                        <path d="M14 8L18 8" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                        <path d="M14 24L18 24" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                        <path d="M8 14L8 18" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                        <path d="M24 14L24 18" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <h1 class="logo-text">UrbanCD</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="#upload-section" class="nav-link">Detect</a>
+                <a href="#how-it-works" class="nav-link">How it Works</a>
+                <a href="#" class="nav-link" id="health-check">System Status</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <div class="hero-badge">🛰️ Deep Learning Powered</div>
+                <h2 class="hero-title">
+                    Urban Change
+                    <span class="gradient-text">Detection System</span>
+                </h2>
+                <p class="hero-subtitle">
+                    Detect and analyze urban changes from satellite imagery using
+                    Deep Multiscale Networks with attention-based feature fusion.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-value">4</span>
+                        <span class="stat-label">Scale Levels</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">CBAM</span>
+                        <span class="stat-label">Attention</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">ResNet-18</span>
+                        <span class="stat-label">Backbone</span>
+                    </div>
+                </div>
+                <a href="#upload-section" class="hero-cta" id="start-btn">
+                    Start Detection
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path
+                            d="M10 3a1 1 0 011 1v10.586l3.293-3.293a1 1 0 111.414 1.414l-5 5a1 1 0 01-1.414 0l-5-5a1 1 0 111.414-1.414L9 14.586V4a1 1 0 011-1z" />
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="upload-section">
+            <div class="section-header">
+                <h2>Upload Image Pair</h2>
+                <p>Upload pre-change and post-change satellite images to detect urban changes</p>
+            </div>
+
+            <form id="prediction-form" enctype="multipart/form-data">
+                <div class="upload-grid">
+                    <!-- Image A Upload -->
+                    <div class="upload-card" id="upload-card-a">
+                        <div class="upload-dropzone" id="dropzone-a">
+                            <div class="dropzone-content" id="dropzone-content-a">
+                                <div class="dropzone-icon">
+                                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                        <rect x="4" y="4" width="40" height="40" rx="8" stroke="currentColor"
+                                            stroke-width="2" stroke-dasharray="4 4" />
+                                        <path d="M24 16V32M16 24H32" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                </div>
+                                <h3>Image A (Before)</h3>
+                                <p>Drag & drop or click to upload</p>
+                                <span class="file-hint">PNG, JPG, TIFF up to 16MB</span>
+                            </div>
+                            <img id="preview-a" class="preview-image" alt="Preview A" style="display:none" />
+                            <input type="file" id="file-a" name="img_a" accept="image/*" hidden />
+                        </div>
+                        <div class="upload-label">
+                            <span class="label-badge before">T₁</span>
+                            Pre-Change Image
+                        </div>
+                    </div>
+
+                    <!-- Image B Upload -->
+                    <div class="upload-card" id="upload-card-b">
+                        <div class="upload-dropzone" id="dropzone-b">
+                            <div class="dropzone-content" id="dropzone-content-b">
+                                <div class="dropzone-icon">
+                                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                        <rect x="4" y="4" width="40" height="40" rx="8" stroke="currentColor"
+                                            stroke-width="2" stroke-dasharray="4 4" />
+                                        <path d="M24 16V32M16 24H32" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                </div>
+                                <h3>Image B (After)</h3>
+                                <p>Drag & drop or click to upload</p>
+                                <span class="file-hint">PNG, JPG, TIFF up to 16MB</span>
+                            </div>
+                            <img id="preview-b" class="preview-image" alt="Preview B" style="display:none" />
+                            <input type="file" id="file-b" name="img_b" accept="image/*" hidden />
+                        </div>
+                        <div class="upload-label">
+                            <span class="label-badge after">T₂</span>
+                            Post-Change Image
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="settings-bar">
+                    <div class="threshold-control">
+                        <label for="threshold-slider">Detection Threshold</label>
+                        <div class="slider-group">
+                            <input type="range" id="threshold-slider" name="threshold" min="0.1" max="0.9" step="0.05"
+                                value="0.5" />
+                            <span id="threshold-value" class="slider-value">0.50</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="detect-btn" id="detect-btn" disabled>
+                        <span class="btn-text">Detect Changes</span>
+                        <span class="btn-loader" style="display:none">
+                            <svg class="spinner" width="20" height="20" viewBox="0 0 20 20">
+                                <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-dasharray="40 60" stroke-linecap="round" />
+                            </svg>
+                            Processing...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="results-section" style="display:none">
+            <div class="section-header">
+                <h2>Detection Results</h2>
+                <p id="result-timestamp"></p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon change-icon">📊</div>
+                    <div class="stat-info">
+                        <span class="stat-card-value" id="stat-change-ratio">-</span>
+                        <span class="stat-card-label">Change Ratio</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon pixels-icon">🔲</div>
+                    <div class="stat-info">
+                        <span class="stat-card-value" id="stat-change-pixels">-</span>
+                        <span class="stat-card-label">Changed Pixels</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon prob-icon">📈</div>
+                    <div class="stat-info">
+                        <span class="stat-card-value" id="stat-prob-range">-</span>
+                        <span class="stat-card-label">Probability Range</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon threshold-icon">🎯</div>
+                    <div class="stat-info">
+                        <span class="stat-card-value" id="stat-threshold">-</span>
+                        <span class="stat-card-label">Threshold Used</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Images -->
+            <div class="result-images">
+                <div class="result-card">
+                    <h3>Image A (Before)</h3>
+                    <img id="result-img-a" alt="Before image" />
+                </div>
+                <div class="result-card">
+                    <h3>Image B (After)</h3>
+                    <img id="result-img-b" alt="After image" />
+                </div>
+                <div class="result-card highlight-card">
+                    <h3>Change Map</h3>
+                    <img id="result-change-map" alt="Change detection map" />
+                </div>
+                <div class="result-card">
+                    <h3>Probability Heatmap</h3>
+                    <img id="result-heatmap" alt="Probability heatmap" />
+                </div>
+                <div class="result-card">
+                    <h3>Change Overlay</h3>
+                    <img id="result-overlay" alt="Change overlay on after image" />
+                </div>
+            </div>
+        </section>
+
+        <!-- How it Works Section -->
+        <section class="how-section" id="how-it-works">
+            <div class="section-header">
+                <h2>How It Works</h2>
+                <p>Our deep multiscale network processes satellite imagery through multiple stages</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <h3>Siamese Encoding</h3>
+                    <p>Both images pass through a weight-shared ResNet-18 encoder, extracting features at 4 spatial
+                        scales.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <h3>Multiscale Difference</h3>
+                    <p>Feature differences are computed at each scale to capture changes from small buildings to large
+                        urban areas.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <h3>Attention Fusion</h3>
+                    <p>CBAM attention modules highlight meaningful changes and suppress noise like shadows and lighting
+                        variations.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <h3>Change Map</h3>
+                    <p>A progressive decoder with skip connections produces a precise pixel-level binary change map.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Urban Change Detection System &bull; Deep Multiscale Networks &bull; Built with PyTorch + Flask</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

@@ -28,6 +28,14 @@ from werkzeug.utils import secure_filename
 import torch
 from torch.cuda.amp import autocast
 
+import google.generativeai as genai
+from dotenv import load_dotenv
+
+# Load API key from .env file
+load_dotenv()
+if os.environ.get("GEMINI_API_KEY"):
+    genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
+
 import config
 from models.change_detector import build_model
 from utils.transforms import get_inference_transforms
@@ -123,13 +131,10 @@ def run_inference(img_a_path, img_b_path, threshold=0.5):
     
     # Resize back to original size if needed
     if prob_map.shape != original_size:
-        prob_map_resized = np.array(Image.fromarray(
+        prob_map = np.array(Image.fromarray(
             (prob_map * 255).astype(np.uint8)
         ).resize((original_size[1], original_size[0]), Image.BILINEAR)) / 255.0
-        binary_map_resized = (prob_map_resized > threshold).astype(np.float32)
-    else:
-        prob_map_resized = prob_map
-        binary_map_resized = binary_map
+        binary_map = (prob_map > threshold).astype(np.float32)
     
     # Generate unique result ID
     result_id = str(uuid.uuid4())[:8]
@@ -153,8 +158,8 @@ def run_inference(img_a_path, img_b_path, threshold=0.5):
     
     # Save overlay on image B
     overlay_name = f"overlay_{result_id}.png"
-    img_b_small = np.array(Image.open(img_b_path).convert('RGB').resize((256, 256))) / 255.0
-    overlay = create_change_map_overlay(img_b_small, binary_map, alpha=0.4)
+    img_b_dynamic = np.array(Image.open(img_b_path).convert('RGB').resize((original_size[1], original_size[0]))) / 255.0
+    overlay = create_change_map_overlay(img_b_dynamic, binary_map, alpha=0.4)
     Image.fromarray((overlay * 255).astype(np.uint8)).save(
         os.path.join(results_dir, overlay_name))
     
@@ -162,6 +167,32 @@ def run_inference(img_a_path, img_b_path, threshold=0.5):
     change_pixels = int(binary_map.sum())
     total_pixels = binary_map.size
     change_ratio = change_pixels / total_pixels * 100
+    
+    # Run Gemini Vision Analysis (if API key is present)
+    analysis_text = "AI semantic analysis requires a valid GEMINI_API_KEY."
+    if os.environ.get("GEMINI_API_KEY"):
+        try:
+            # We use the fast gemini-2.5-flash model
+            model_ai = genai.GenerativeModel('gemini-2.5-flash')
+            
+            img_a_pil = Image.open(img_a_path).convert('RGB')
+            img_b_pil = Image.open(img_b_path).convert('RGB')
+            
+            prompt = (
+                "You are an expert geographical analyst. I will provide you with three images:\n"
+                "1. Satellite image BEFORE intervention.\n"
+                "2. Satellite image AFTER intervention.\n"
+                "3. A binary change map highlighting the exact pixels that changed.\n\n"
+                f"The neural network detected structural changes covering {round(change_ratio, 2)}% of the area.\n"
+                "Describe exactly what land encroachments or developments happened here (e.g. residential buildings constructed on forest land, industrial warehouse built on dirt, etc.), "
+                "the approximate scale of the change, and contextual significance. Keep it to one professional, highly descriptive paragraph."
+            )
+            
+            response = model_ai.generate_content([prompt, img_a_pil, img_b_pil, change_map])
+            if response.text:
+                analysis_text = response.text.replace("\n", "<br>")
+        except Exception as e:
+            analysis_text = f"AI Analysis failed: {str(e)}"
     
     return {
         'result_id': result_id,
@@ -175,6 +206,7 @@ def run_inference(img_a_path, img_b_path, threshold=0.5):
         'prob_min': round(float(prob_map.min()), 4),
         'prob_max': round(float(prob_map.max()), 4),
         'prob_mean': round(float(prob_map.mean()), 4),
+        'analysis_text': analysis_text,
     }
 
 

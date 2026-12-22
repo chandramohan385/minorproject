@@ -184,6 +184,25 @@ document.addEventListener('DOMContentLoaded', () => {
             `${data.prob_min} - ${data.prob_max}`;
         document.getElementById('stat-threshold').textContent = data.threshold;
 
+        // Show AI Analysis Text
+        const analysisCard = document.getElementById('analysis-card');
+        const analysisText = document.getElementById('analysis-text');
+        if (data.analysis_text) {
+            analysisCard.style.display = 'block';
+            analysisText.innerHTML = data.analysis_text;
+            
+            // Fade-in animation for analysis card
+            analysisCard.style.opacity = '0';
+            analysisCard.style.transform = 'translateY(15px)';
+            setTimeout(() => {
+                analysisCard.style.transition = 'all 0.6s ease';
+                analysisCard.style.opacity = '1';
+                analysisCard.style.transform = 'translateY(0)';
+            }, 600);
+        } else {
+            analysisCard.style.display = 'none';
+        }
+
         // Update images with fade-in
         const imageUpdates = [
             ['result-img-a', `/uploads/${data.img_a}`],

@@ -1,0 +1,37 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables / secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Dataset (re-download using download_dataset.py or download_levir_hf.py)
+data/
+!data/.gitkeep
+
+# Model checkpoints (too large for GitHub; back up best_model.pth to Google Drive)
+checkpoints/*.pth
+checkpoints/*.pt
+!checkpoints/.gitkeep
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Webapp runtime files (user uploads, generated outputs, logs)
+webapp/static/uploads/*
+webapp/static/results/*
+!webapp/static/uploads/.gitkeep
+!webapp/static/results/.gitkeep
+webapp/error_log.txt
+

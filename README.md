@@ -114,6 +114,25 @@ python app.py
 # Open http://localhost:5000 in your browser
 ```
 
+### 7. Streamlit Demo
+
+`streamlit_demo/` is a small demo that runs on Streamlit Community Cloud. The trained weights are included, stored as 16-bit to keep the file small. It works through 256×256 tiles to keep memory use low.
+
+```bash
+pip install -r streamlit_demo/requirements.txt
+streamlit run streamlit_demo/app.py
+```
+
+### 8. Hugging Face Demo
+
+`huggingface/` holds a Gradio version of the demo for Hugging Face Spaces. It needs `checkpoints/best_model.pth`.
+
+```bash
+pip install huggingface_hub
+hf auth login
+python huggingface/deploy.py
+```
+
 ---
 
 ## 📁 Project Structure
@@ -140,6 +159,8 @@ Mini Project/
 │   ├── metrics.py             # F1, IoU, Precision, Recall, Kappa
 │   └── visualization.py       # Change map visualization
 │
+├── streamlit_demo/            # Streamlit demo with the trained weights
+├── huggingface/               # Gradio demo and deploy script for Hugging Face Spaces
 ├── webapp/                    # Flask web interface
 │   ├── app.py                 # Flask backend
 │   ├── templates/index.html   # Web UI

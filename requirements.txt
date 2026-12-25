@@ -26,6 +26,8 @@ tensorboard>=2.14.0
 Flask>=3.0.0
 flask-cors>=4.0.0
 werkzeug>=3.0.0
+python-dotenv>=1.0.0
+google-generativeai>=0.8.0
 
 # Dataset Download
 gdown>=5.0.0

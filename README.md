@@ -9,6 +9,8 @@
 [![Flask](https://img.shields.io/badge/Flask-3.0+-green.svg)](https://flask.palletsprojects.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**[Try the live demo](https://urban-change-detection.streamlit.app/)**
+
 </div>
 
 ---

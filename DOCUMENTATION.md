@@ -136,7 +136,7 @@ python evaluate.py
 ## 7. Model Performance Characteristics (v1.0)
 *   **Input Resolution**: Supports native 1024x1024 or 256x256 imagery.
 *   **Inference Speed**: ~2.5 seconds on RTX 3050.
-*   **F1 Score**: Typical convergence between **0.75 and 0.82** on LEVIR-CD benchmark.
+*   **F1 Score**: **0.71** on the LEVIR-CD+ test set (348 pairs), 0.79 on validation.
 *   **Noise Robustness**: High (due to CBAM filtering temporal lighting artifacts).
 
 ---

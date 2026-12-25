@@ -25,6 +25,14 @@ from torch.utils.data import Dataset, DataLoader
 from . import transforms as T
 
 
+def load_mask(path):
+    """Load a change mask as 0/1 floats. LEVIR-CD uses 0/255; LEVIR-CD+ uses 0/1."""
+    mask = np.array(Image.open(path).convert('L'))
+    if mask.max() > 1:
+        mask = mask > 127
+    return mask.astype(np.float32)
+
+
 class ChangeDetectionDataset(Dataset):
     """
     PyTorch Dataset for change detection on LEVIR-CD.
@@ -80,17 +88,6 @@ class ChangeDetectionDataset(Dataset):
         """Load an image as RGB numpy array."""
         img = Image.open(path).convert('RGB')
         return np.array(img)
-    
-    def _load_mask(self, path):
-        """Load a binary mask as numpy array (0 or 1)."""
-        mask = Image.open(path).convert('L')
-        mask = np.array(mask)
-        # Ensure binary (some labels might be 0/255, others 0/1)
-        if mask.max() <= 1:
-            mask = mask.astype(np.float32)
-        else:
-            mask = (mask > 127).astype(np.float32)
-        return mask
     
     def _random_crop(self, img_a, img_b, mask):
         """Apply synchronized random crop to all three arrays."""
@@ -154,7 +151,7 @@ class ChangeDetectionDataset(Dataset):
         # Load images and mask
         img_a = self._load_image(os.path.join(self.dir_a, filename))
         img_b = self._load_image(os.path.join(self.dir_b, filename))
-        mask = self._load_mask(os.path.join(self.dir_label, filename))
+        mask = load_mask(os.path.join(self.dir_label, filename))
         
         # Crop patches
         if self.patch_size > 0:
@@ -247,9 +244,7 @@ class PatchedDataset(Dataset):
             os.path.join(self.dir_a, filename)).convert('RGB'))[y:y+ps, x:x+ps]
         img_b = np.array(Image.open(
             os.path.join(self.dir_b, filename)).convert('RGB'))[y:y+ps, x:x+ps]
-        mask = np.array(Image.open(
-            os.path.join(self.dir_label, filename)).convert('L'))[y:y+ps, x:x+ps]
-        mask = (mask > 127).astype(np.float32)
+        mask = load_mask(os.path.join(self.dir_label, filename))[y:y+ps, x:x+ps]
         
         if self.transform:
             transformed = self.transform(image=img_a, image2=img_b, mask=mask)

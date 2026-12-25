@@ -170,6 +170,21 @@ All settings are in `config.py`. Key parameters (optimized for **RTX 3050 4GB**)
 
 ---
 
+## 🎯 Results
+
+`python evaluate.py` with the best checkpoint (epoch 99) on the 348 held-out LEVIR-CD+ test pairs, using the centre 256×256 crop of each image:
+
+| Split | F1 | IoU | Precision | Recall |
+|-------|----|-----|-----------|--------|
+| **Test** | **0.709** | **0.550** | 0.691 | 0.728 |
+| Validation | 0.791 | 0.654 | 0.819 | 0.765 |
+
+The checkpoint was chosen by validation F1, so the test score is the fairer estimate. Overall pixel accuracy is 97.6%, but only about 4% of the pixels are changed, so F1 and IoU are more meaningful.
+
+Raw numbers: [`test_metrics.json`](results/evaluation/test_metrics.json). Sample predictions: [`test_predictions/`](results/evaluation/test_predictions).
+
+---
+
 ## 📊 Metrics
 
 The system evaluates using these metrics:
